@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nifty 50 charts</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<script src="data/pt-data.js"></script><script src="data/spark.js"></script><script src="sim.js"></script><script src="charts.js"></script><script src="common.js"></script>
+<script>
+(function () {
+  const { el, nav, stamp, inr, cls } = PTUI, C = PTCharts;
+  document.body.append(nav("stocks.html"));
+  if (!window.PT) { document.body.append(el("div", { class: "banner" }, "No data yet. In the paper-trader folder run: python3 ptrade.py update && python3 ptrade.py export")); return; }
+  const syms = Object.keys(PT_SPARK).sort(), trades = PTSim.simulate(PT.cands.hpt, { strategy: "hpt", slots: 20, max_trades_per_day: 99, max_daily_loss_pct: 0, max_position_x: 5 }).trades;
+  let cur = decodeURIComponent(location.hash.slice(1)) || syms[0], tf = "m";
+  if (!syms.includes(cur)) cur = syms[0];
+  const detail = el("div", { class: "card" }), list = el("div", { class: "grid", style: "grid-template-columns:repeat(auto-fill,minmax(150px,1fr))" });
+  document.body.append(detail, list);
+  function loadBars(sym, cb) {
+    if (window.PT_BARS && PT_BARS[sym]) return cb();
+    const s = document.createElement("script"); s.src = "data/bars/" + sym.replace("&", "_") + ".js"; s.onload = cb; s.onerror = () => cb(); document.head.append(s);
+  }
+  function draw() {
+    const info = (PT.meta.names[cur] || {}), b = window.PT_BARS && PT_BARS[cur];
+    const days = el("select", {}, [["m", "15-minute candles (about 60 sessions)"], ["d", "Daily candles (1 year)"]].map(([v, t]) => el("option", { value: v, selected: v === tf }, t)));
+    days.onchange = () => { tf = days.value; draw(); };
+    const cv = el("canvas", { id: "big" }), mine = trades.filter((t) => t.symbol === cur);
+    detail.replaceChildren(el("div", { style: "display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px" }, el("h2", { style: "margin:0" }, `${cur}  ${info.name || ""}`), el("span", { class: "muted" }, info.industry || ""), el("div", { style: "margin-left:auto;min-width:240px" }, days)),
+      cv, el("p", { class: "muted", style: "margin:6px 0 0" }, `Markers: paper trades from the HPT strategy (up arrow = long entry, down arrow = short entry). ${mine.length} trade(s) on ${cur}${mine.length ? ": net " + inr(mine.reduce((a, t) => a + t.net, 0), 0) : ""}.`));
+    const rows = b ? b[tf] : [];
+    const marks = tf === "m" ? mine.map((t) => ({ i: rows.findIndex((r) => r[0] === t.entry_t), long: t.side === "long", color: t.net >= 0 ? "#1d9e75" : "#e24b4a" })).filter((m) => m.i >= 0) : [];
+    C.candles(cv, rows, { height: 380, marks, tlabel: (t) => stamp(t).slice(tf === "m" ? 5 : 0, tf === "m" ? 16 : 10) });
+  }
+  function select(sym) { cur = sym; location.hash = sym; [...list.children].forEach((c) => c.classList.toggle("on", c.dataset.sym === sym)); loadBars(sym, draw); }
+  for (const s of syms) {
+    const pts = PT_SPARK[s], last = pts.length ? pts[pts.length - 1][1] : 0, chg = pts.length > 1 ? (last / pts[0][1] - 1) * 100 : 0, cv = el("canvas", {});
+    const card = el("div", { class: "stock" + (s === cur ? " on" : ""), "data-sym": s, onclick: () => { select(s); scrollTo(0, 0); } }, el("b", {}, s), " ", el("small", { class: cls(chg) }, (chg >= 0 ? "+" : "") + chg.toFixed(1) + "% 6m"), cv, el("small", {}, last.toFixed(2)));
+    list.append(card); requestAnimationFrame(() => C.spark(cv, pts));
+  }
+  window.addEventListener("hashchange", () => { const s = decodeURIComponent(location.hash.slice(1)); if (syms.includes(s) && s !== cur) select(s); });
+  window.addEventListener("resize", draw);
+  loadBars(cur, draw);
+})();
+</script>
+</body></html>

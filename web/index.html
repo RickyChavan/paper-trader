@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nifty 50 paper trader</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<script src="data/pt-data.js"></script><script src="sim.js"></script><script src="charts.js"></script><script src="common.js"></script>
+<script>
+(function () {
+  const { el, nav, inr, stamp, cls } = PTUI;
+  document.body.append(nav("index.html"));
+  if (!window.PT) { document.body.append(el("div", { class: "banner" }, "No data yet. In the paper-trader folder run: python3 ptrade.py update && python3 ptrade.py export")); return; }
+  const m = PT.meta, res = PTSim.simulate(PT.cands.hpt, { strategy: "hpt" }), s = res.summary;
+  document.body.append(
+    el("p", { class: "muted" }, `Data: ${m.symbols} Nifty 50 stocks, 15-minute bars ${stamp(m.bars_from).slice(0, 10)} to ${stamp(m.bars_to).slice(0, 10)} (IST), stored on this Mac. NSE list file ${m.nifty_asof}. Built ${m.generated.replace("T", " ")}.`),
+    el("div", { class: "card" }, el("h2", {}, "Default paper run: HPT, 1% risk per trade, 5 positions, 3 trades a day, 5 bps slippage, Zerodha charges"),
+      el("div", { class: "grid" }, [["Trades taken", s.n + " (" + s.skipped + " skipped)"], ["Slippage", inr(s.slippage)], ["Zerodha charges", inr(s.charges)], ["Net P&L", inr(s.net), cls(s.net)], ["Expectancy", s.expectancy_r.toFixed(3) + " R", cls(s.expectancy_r)], ["Max drawdown", s.max_dd_pct.toFixed(2) + "%"]]
+        .map(([l, v, k]) => el("div", { class: "kpi" }, el("small", {}, l), el("b", { class: k || "" }, v))))),
+    el("div", { class: "cards" },
+      [["daily-trades.html", "A. Daily trades", "Pick how many trades per day you allow. Bars compare 1 to 10 trades a day."],
+       ["risk-per-trade.html", "B. Risk per trade", "Pick the percent of capital risked on each trade. See profit and drawdown across risk levels."],
+       ["daily-risk.html", "C. Daily risk (CPR)", "Pick the total risk per day and the CPR sizing from the thesis, with its risk x slots matrix."],
+       ["stocks.html", "Nifty 50 charts", "A chart for every Nifty 50 stock (15-minute and daily candles) with the paper trades marked."]]
+        .map(([h, t, d]) => el("a", { href: h }, el("div", { class: "card" }, el("h2", {}, t), el("div", { class: "muted" }, d))))),
+    el("p", { class: "muted", style: "font-size:12px" }, "Paper results only: fills at the next bar's open plus slippage, Zerodha equity-intraday charges. The thesis edge is unproven on NSE. Not financial advice."));
+})();
+</script>
+</body></html>

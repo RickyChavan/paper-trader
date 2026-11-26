@@ -1,0 +1,6 @@
+# local data stays on the Mac (database, per-stock CSVs, run exports, logs). web/data IS published: the dashboards need it.
+/data/
+__pycache__/
+.pytest_cache/
+.DS_Store
+*.log
