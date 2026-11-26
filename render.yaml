@@ -1,0 +1,14 @@
+# Render blueprint: a free web service that only runs the Yahoo probe (probe/probe.py).
+# Deploy: Render dashboard > New > Blueprint > pick this repo. Then open <service url>/probe.
+services:
+  - type: web
+    name: paper-trader-probe
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: echo "no dependencies to install"
+    startCommand: python probe/probe.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
