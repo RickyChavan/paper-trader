@@ -1,5 +1,7 @@
 # Nifty 50 paper trader
 
+Built on the [day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) repo: the scan, strategy and sizing code is adapted from it for NSE.
+
 Paper-trades the day-trader skill's strategies (HPT and Pivot, from your thesis) on the Nifty 50, and shows every trade with
 slippage, Zerodha charges and net P&L. Everything is stored on this Mac. No broker account, no API key.
 
@@ -45,6 +47,6 @@ Every dashboard shows the trade taken, slippage, brokerage, other Zerodha charge
 The dashboards are published with GitHub Pages from `web/` (a snapshot: it updates only when new data is pushed). The charts use
 15-minute and daily price bars from Yahoo Finance, collected for personal research on 2026-08 to 2026-11. No rights in that data are
 claimed, and it is shown for illustration only; Yahoo's terms do not clearly allow redistribution, so use your own `ptrade.py update` for anything serious.
-The raw database, CSV files and logs are not part of the repo (`/data` is git-ignored). Code is MIT licensed. Paper results are not financial advice.
+The raw database, CSV files and logs are not part of the repo (`/data` is git-ignored). No license is granted: all rights reserved. Paper results are not financial advice.
 
 Runs standalone: `vendor/strategies.py` is the day-trader skill's strategy pool (HPT and Pivot), used when the skill folder is not next to this one.
