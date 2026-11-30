@@ -1,14 +1,17 @@
-# Render blueprint: a free web service that only runs the Yahoo probe (probe/probe.py).
-# Deploy: Render dashboard > New > Blueprint > pick this repo. Then open <service url>/probe.
+# Render blueprint: the paper trader. Serves the dashboards (web/) and refreshes them when POST /run is called.
+# Set RUN_TOKEN in the Render dashboard (Environment tab) after the first deploy; it is never kept in this repo.
+# paper-trader-probe: the earlier Yahoo check, still useful for diagnosing blocks (python probe/probe.py).
 services:
   - type: web
-    name: paper-trader-probe
+    name: paper-trader
     runtime: python
     plan: free
     region: singapore
     buildCommand: echo "no dependencies to install"
-    startCommand: python probe/probe.py
+    startCommand: python server.py
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.3
+      - key: RUN_TOKEN
+        sync: false
